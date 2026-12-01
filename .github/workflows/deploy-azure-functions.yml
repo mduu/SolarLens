@@ -37,12 +37,11 @@ jobs:
         working-directory: ${{ env.AZURE_FUNCTIONAPP_PACKAGE_PATH }}
 
       - name: Install Azure Functions Core Tools
+        # npm instead of the apt repo: the apt repo depends on the runner's Ubuntu
+        # release and failed on 26.04 ("resolute") with a missing signing key.
         run: |
-          curl https://packages.microsoft.com/keys/microsoft.asc | gpg --dearmor > microsoft.gpg
-          sudo mv microsoft.gpg /etc/apt/trusted.gpg.d/microsoft.gpg
-          sudo sh -c 'echo "deb [arch=amd64] https://packages.microsoft.com/repos/microsoft-ubuntu-$(lsb_release -cs)-prod $(lsb_release -cs) main" > /etc/apt/sources.list.d/dotnetdev.list'
-          sudo apt-get update
-          sudo apt-get install azure-functions-core-tools-4
+          npm install -g azure-functions-core-tools@4 --unsafe-perm true
+          func --version
 
       - name: Login to Azure
         uses: azure/login@v3
