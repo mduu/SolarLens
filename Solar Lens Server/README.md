@@ -829,6 +829,18 @@ survives — the more specific category wins.
 Failures are unaffected: `Warning` and above still pass, a failed execution logs
 at `Error`, and exceptions are separate telemetry that sampling never touches.
 
+**Why the host's own chatter is held at `Warning`.** Measured on 1 December 2026,
+the workspace took ~28 MB a day, and most of it was the host talking about itself:
+on Flex Consumption it restarts ~160 times a day and dumps its whole configuration
+each time (`OptionsLoggingService`, `Host.Startup`), every HTTP call wrote an
+`Executing StatusCodeResult` line, performance counters added ~5 MB, and the
+aggregated function metrics (`ApnsSender Count` and friends) flushed every 30
+seconds. `host.json` now sets `default` to `Warning` (while `Function`,
+`Host.Results` and `Function.ApnsSender.User` stay at `Information`, so requests
+and our own lines survive), turns off `enablePerformanceCountersCollection`, and
+flushes the aggregator every five minutes instead of every 30 seconds. The
+`ApnsSender Count` metric stays, it just arrives in fewer, larger rows.
+
 To confirm the filters are working, ingestion should sit far below 0.01 GB a day
 per device, and a push should produce exactly one trace line:
 
