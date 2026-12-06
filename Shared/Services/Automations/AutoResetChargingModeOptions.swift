@@ -14,5 +14,6 @@ enum AutoResetChargingModeOptions {
         .withSolarOrLowTariff,
         .off,
         .minimalAndSolar,
+        .aria,
     ]
 }
