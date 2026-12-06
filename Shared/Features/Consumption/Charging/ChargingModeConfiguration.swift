@@ -14,6 +14,7 @@ class ChargingModeConfiguration: ObservableObject {
         .minimalAndSolar: true,
         .minimumQuantity: true,
         .chargingTargetSoc: true,
+        .aria: true,
     ]
 
     init() {

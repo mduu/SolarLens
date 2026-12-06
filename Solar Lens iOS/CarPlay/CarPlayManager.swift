@@ -397,6 +397,7 @@ final class CarPlayManager {
         case .alwaysCharge: return String(localized: "Charge at full power")
         case .minimalAndSolar: return String(localized: "Minimum charge, then solar")
         case .off: return String(localized: "Do not charge")
+        case .aria: return String(localized: "Optimized by forecasts and tariffs")
         default: return ""
         }
     }

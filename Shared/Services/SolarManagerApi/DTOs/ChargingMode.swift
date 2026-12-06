@@ -9,17 +9,9 @@ enum ChargingMode: Int, Codable, CaseIterable, Identifiable, AppEnum, Sendable {
     case minimalAndSolar = 5
     case minimumQuantity = 6
     case chargingTargetSoc = 7
-    /// Solar Manager's "Aria" optimization (API 1.91+). Solar Lens shows it
-    /// when a charger is in this mode and offers it in the automations
-    /// (`AutoResetChargingModeOptions`), but not yet in the manual pickers,
-    /// so it is left out of `allCases`.
+    /// Solar Manager's "Aria" optimization (API 1.91+). Needs no extra
+    /// parameters, so it is treated as a simple mode.
     case aria = 8
-
-    /// Modes the user can pick manually. Excludes `.aria`.
-    static let allCases: [ChargingMode] = [
-        .alwaysCharge, .withSolarPower, .withSolarOrLowTariff, .off,
-        .constantCurrent, .minimalAndSolar, .minimumQuantity, .chargingTargetSoc,
-    ]
 
     var id: Int { rawValue }
 
@@ -51,5 +43,6 @@ enum ChargingMode: Int, Codable, CaseIterable, Identifiable, AppEnum, Sendable {
             || self == .withSolarOrLowTariff
             || self == .minimalAndSolar
             || self == .off
+            || self == .aria
     }
 }
