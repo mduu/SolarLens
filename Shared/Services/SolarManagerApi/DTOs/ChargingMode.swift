@@ -13,6 +13,14 @@ enum ChargingMode: Int, Codable, CaseIterable, Identifiable, AppEnum, Sendable {
     /// parameters, so it is treated as a simple mode.
     case aria = 8
 
+    /// Display order in the pickers (iPhone, Watch, CarPlay, Siri). Aria sits
+    /// right after the three everyday modes: where it is available it is more
+    /// relevant than the minimal/constant modes.
+    static let allCases: [ChargingMode] = [
+        .alwaysCharge, .withSolarPower, .withSolarOrLowTariff, .aria, .off,
+        .constantCurrent, .minimalAndSolar, .minimumQuantity, .chargingTargetSoc,
+    ]
+
     var id: Int { rawValue }
 
     init(from decoder: Decoder) throws {
