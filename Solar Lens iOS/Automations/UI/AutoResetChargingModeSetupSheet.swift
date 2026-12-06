@@ -34,7 +34,8 @@ struct AutoResetChargingModeSetupSheet: View {
     }
 
     private var modes: [ChargingMode] {
-        AutomationAutoResetChargingMode.selectableModes
+        AutomationAutoResetChargingMode.selectableModes(
+            isAriaAvailable: buildingState.overviewData.isAriaAvailable)
     }
 
     var body: some View {

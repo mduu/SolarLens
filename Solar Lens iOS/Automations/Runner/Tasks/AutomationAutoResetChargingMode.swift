@@ -19,8 +19,10 @@ final class AutomationAutoResetChargingMode: AutomationTask {
     /// Source of truth lives in
     /// `Shared/Services/Automations/AutoResetChargingModeOptions.swift`
     /// so the watch setup sheet can use the same list.
-    static let selectableModes: [ChargingMode] =
-        AutoResetChargingModeOptions.selectableModes
+    static func selectableModes(isAriaAvailable: Bool) -> [ChargingMode] {
+        AutoResetChargingModeOptions.selectableModes(
+            isAriaAvailable: isAriaAvailable)
+    }
 
     /// Identifier for the local "reset is due now" notification scheduled
     /// at start time. Stable so we can cancel it on graceful finish or

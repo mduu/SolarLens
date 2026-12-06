@@ -55,7 +55,8 @@ struct AutoResetChargingModeSetupSheet: View {
                         selection: $activeChargingMode
                     ) {
                         ForEach(
-                            AutoResetChargingModeOptions.selectableModes
+                            AutoResetChargingModeOptions.selectableModes(
+                                isAriaAvailable: buildingState.overviewData.isAriaAvailable)
                         ) { mode in
                             Text(mode.localizedTitle).tag(mode)
                         }
@@ -69,7 +70,8 @@ struct AutoResetChargingModeSetupSheet: View {
                         selection: $afterResetChargingMode
                     ) {
                         ForEach(
-                            AutoResetChargingModeOptions.selectableModes
+                            AutoResetChargingModeOptions.selectableModes(
+                                isAriaAvailable: buildingState.overviewData.isAriaAvailable)
                         ) { mode in
                             Text(mode.localizedTitle).tag(mode)
                         }

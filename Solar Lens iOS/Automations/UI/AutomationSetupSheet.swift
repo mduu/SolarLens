@@ -115,7 +115,9 @@ struct AutomationSetupSheet: View {
                     Section("After this automation") {
                         Picker("Switch charging station to", selection: $fallbackMode) {
                             ForEach(
-                                ChargingMode.allCases,
+                                ChargingMode.selectableCases(
+                                    isAriaAvailable: buildingState
+                                        .overviewData.isAriaAvailable),
                                 id: \.self
                             ) { mode in
                                 Text(String(localized: mode.localizedTitle))

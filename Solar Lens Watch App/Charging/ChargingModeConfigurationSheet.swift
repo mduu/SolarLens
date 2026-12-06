@@ -3,6 +3,7 @@ import SwiftUI
 
 struct ChargingModeConfigurationSheet: View {
     var chargingModeConfiguration: ChargingModeConfiguration
+    var isAriaAvailable: Bool
 
     var body: some View {
         ScrollView {
@@ -16,7 +17,11 @@ struct ChargingModeConfigurationSheet: View {
                 
                 VStack(spacing: 15) {
                     
-                    ForEach(ChargingMode.allCases, id: \.self) { mode in
+                    ForEach(
+                        ChargingMode.selectableCases(
+                            isAriaAvailable: isAriaAvailable),
+                        id: \.self
+                    ) { mode in
                         
                         ModeToggle(
                             chargingModeConfiguration: chargingModeConfiguration,
@@ -53,6 +58,7 @@ struct ModeToggle: View {
 
 #Preview {
     ChargingModeConfigurationSheet(
-        chargingModeConfiguration: ChargingModeConfiguration()
+        chargingModeConfiguration: ChargingModeConfiguration(),
+        isAriaAvailable: true
     )
 }

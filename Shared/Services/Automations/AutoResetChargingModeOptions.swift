@@ -8,7 +8,12 @@
 /// corresponding sub-parameter into
 /// `AutomationAutoResetChargingModeParameters`.
 enum AutoResetChargingModeOptions {
-    static let selectableModes: [ChargingMode] = [
+    /// `.aria` only when the installation offers it (`AriaAvailability`).
+    static func selectableModes(isAriaAvailable: Bool) -> [ChargingMode] {
+        isAriaAvailable ? allModes : allModes.filter { $0 != .aria }
+    }
+
+    private static let allModes: [ChargingMode] = [
         .alwaysCharge,
         .withSolarPower,
         .withSolarOrLowTariff,

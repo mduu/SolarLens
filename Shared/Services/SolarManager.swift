@@ -64,7 +64,7 @@ class SolarManager: EnergyManager {
                 streamSensors: streamSensorInfos
             )
 
-            return OverviewData.init(
+            let overviewData = OverviewData.init(
                 currentSolarProduction: Int(chart.production),
                 currentOverallConsumption: Int(chart.consumption),
                 currentBatteryLevel: chart.battery != nil ? Int(chart.battery!.capacity) : nil,
@@ -122,6 +122,15 @@ class SolarManager: EnergyManager {
                     } ?? [],
                 cars: mapCars(streamSensorInfos: streamSensorInfos)
             )
+
+            overviewData.isAriaAvailable = AriaAvailability.isAvailable(
+                smId: systemInformation.sm_id,
+                license: systemInformation.license,
+                energyAssistantEnabled: systemInformation.energy_assistant_enable,
+                currentChargingModes: overviewData.chargingStations.map(\.chargingMode)
+            )
+
+            return overviewData
         }
 
         let errorOverviewData =

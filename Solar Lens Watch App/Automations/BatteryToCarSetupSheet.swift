@@ -58,7 +58,8 @@ struct BatteryToCarSetupSheet: View {
                         selection: $fallbackChargingMode
                     ) {
                         ForEach(
-                            AutoResetChargingModeOptions.selectableModes
+                            AutoResetChargingModeOptions.selectableModes(
+                                isAriaAvailable: buildingState.overviewData.isAriaAvailable)
                         ) { mode in
                             Text(mode.localizedTitle).tag(mode)
                         }

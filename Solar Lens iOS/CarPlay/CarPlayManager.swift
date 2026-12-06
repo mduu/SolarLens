@@ -344,7 +344,9 @@ final class CarPlayManager {
     /// header.
     private func modeSections(for station: ChargingStation) -> [CPListSection] {
         let current = station.chargingMode
-        let simple = ChargingMode.allCases.filter { $0.isSimpleChargingMode() }
+        let simple = ChargingMode.selectableCases(
+            isAriaAvailable: buildingState.overviewData.isAriaAvailable
+        ).filter { $0.isSimpleChargingMode() }
 
         let items = simple.map { mode -> CPListItem in
             let item = CPListItem(

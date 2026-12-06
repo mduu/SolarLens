@@ -4,6 +4,7 @@ struct ChargingStationModeView: View {
     var isTheOnlyOne: Bool
     var chargingStation: ChargingStation
     var chargingModeConfiguration: ChargingModeConfiguration
+    var isAriaAvailable: Bool
 
     var body: some View {
         VStack {
@@ -12,7 +13,10 @@ struct ChargingStationModeView: View {
                     .font(.subheadline)
             }  // :if
 
-            ForEach(ChargingMode.allCases, id: \.self) {
+            ForEach(
+                ChargingMode.selectableCases(isAriaAvailable: isAriaAvailable),
+                id: \.self
+            ) {
                 chargingMode in
 
                 if chargingModeConfiguration.chargingModeVisibillity[chargingMode] ?? true {

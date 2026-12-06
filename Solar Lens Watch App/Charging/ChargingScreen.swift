@@ -48,7 +48,9 @@ struct ChargingScreen: View {
                                         <= 1,
                                     chargingStation: chargingStation,
                                     chargingModeConfiguration:
-                                        chargingConfiguration)
+                                        chargingConfiguration,
+                                    isAriaAvailable: model.overviewData
+                                        .isAriaAvailable)
                             }  // :VStack
                         }  // :ForEach
 
@@ -67,7 +69,9 @@ struct ChargingScreen: View {
                             .sheet(isPresented: $showChargingModeConfig) {
                                 ChargingModeConfigurationSheet(
                                     chargingModeConfiguration:
-                                        chargingConfiguration
+                                        chargingConfiguration,
+                                    isAriaAvailable: model.overviewData
+                                        .isAriaAvailable
                                 )
                                 .onDisappear {
                                     model.resumeFetching()

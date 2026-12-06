@@ -261,7 +261,9 @@ struct ChargingModePickerView: View {
                     .foregroundStyle(.secondary)
             }
 
-            let visibleModes = ChargingMode.allCases.filter {
+            let visibleModes = ChargingMode.selectableCases(
+                isAriaAvailable: buildingState.overviewData.isAriaAvailable
+            ).filter {
                 chargingModeConfiguration.chargingModeVisibillity[$0] ?? true
             }
 
