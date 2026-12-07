@@ -126,7 +126,6 @@ class SolarManager: EnergyManager {
             overviewData.isAriaAvailable = AriaAvailability.isAvailable(
                 smId: systemInformation.sm_id,
                 license: systemInformation.license,
-                energyAssistantEnabled: systemInformation.energy_assistant_enable,
                 currentChargingModes: overviewData.chargingStations.map(\.chargingMode)
             )
 

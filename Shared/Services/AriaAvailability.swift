@@ -5,8 +5,9 @@ internal import Foundation
 ///
 /// Solar Manager has no explicit "Aria enabled" flag and is rolling Aria out
 /// gradually, so this is a best guess from two signals:
-/// - The installation qualifies: Aria needs a Premium license and the energy
-///   assistant. Some qualifying installations may not have Aria yet.
+/// - The installation has a Premium license. Solar Manager says Premium will
+///   mean Aria-enabled; during the rollout some may not have it yet.
+///   (`energy_assistant_enable` does not matter for Aria.)
 /// - A charger of this installation has been seen in Aria mode. This is
 ///   certain, and remembered per installation so Aria stays offered after the
 ///   user switches to another mode.
@@ -16,7 +17,6 @@ enum AriaAvailability {
     static func isAvailable(
         smId: String,
         license: String?,
-        energyAssistantEnabled: Bool,
         currentChargingModes: [ChargingMode],
         defaults: UserDefaults = .standard
     ) -> Bool {
@@ -31,9 +31,7 @@ enum AriaAvailability {
             return true
         }
 
-        let isPremium =
-            license?.localizedCaseInsensitiveContains("premium") ?? false
-        return isPremium && energyAssistantEnabled
+        return license?.localizedCaseInsensitiveContains("premium") ?? false
     }
 }
 
