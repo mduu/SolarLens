@@ -49,11 +49,13 @@ struct CurrentWeekWdiget: View {
     private func fetch() async {
         let newConsumptionData = await buildings.fetchStatisticsForPast7Days()
 
-        guard let newConsumptionData else {
+        // An undecodable response arrives as an empty list, not as nil.
+        guard let newConsumptionData, !newConsumptionData.isEmpty else {
             return
         }
 
         weekData = newConsumptionData
+        lastSuccessfulFetch = Date()
     }
 }
 

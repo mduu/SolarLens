@@ -89,11 +89,14 @@ struct AllTimesStatsWidget: View {
     private func fetch() async {
         let newAlltimesStats = await buildings.fetchAllimeStatistics()
 
-        guard let newAlltimesStats else {
+        // A failed request arrives as empty statistics, not as nil. Accepting
+        // it would keep the widget blank until the next refresh in 4 hours.
+        guard let newAlltimesStats, newAlltimesStats.production != nil else {
             return
         }
 
         alltimesStats = newAlltimesStats
+        lastSuccessfulUpdate = Date()
     }
 }
 
