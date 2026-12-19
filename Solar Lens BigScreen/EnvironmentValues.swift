@@ -31,6 +31,8 @@ private struct UiContextKey: EnvironmentKey {
 
 private struct EnergyManagerKey: EnvironmentKey {
     static var defaultValue: EnergyManager {
-        return SolarManager()
+        // Must be the shared instance: token refreshes are only serialized
+        // within one instance, so a second one would invalidate its tokens.
+        return SolarManager.shared
     }
 }
