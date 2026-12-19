@@ -10,8 +10,6 @@ import SwiftUI
 /// Hour, day and week buckets come from raw samples (one request per calendar
 /// month); month and year buckets come from the statistics endpoint, one
 /// request each — the same trade the screen made before.
-///
-/// iOS only.
 @Observable
 final class BucketStatisticsStore {
 
@@ -182,8 +180,19 @@ final class BucketStatisticsStore {
                 )
             else { continue }
 
+            // A year of daily samples has come back empty although its months
+            // have data — seen for the year an installation was registered in.
+            // Asking for the months one by one does deliver them.
+            var samples = data.data
+            if samples.isEmpty && months > 1 {
+                samples = await fetchMonthByMonth(
+                    from: runStart, to: runEnd, interval: interval
+                )
+                if Task.isCancelled { return }
+            }
+
             let grouped = Dictionary(
-                grouping: data.data,
+                grouping: samples,
                 by: { calendar.startOfDay(for: ChartPlotSpace.fromApi($0.date)) }
             )
             for (day, samples) in grouped {
@@ -199,7 +208,7 @@ final class BucketStatisticsStore {
             }
 
             if interval == 3600 {
-                for sample in data.data {
+                for sample in samples {
                     let instant = ChartPlotSpace.fromApi(sample.date)
                     guard let hour = calendar.dateInterval(of: .hour, for: instant)?.start
                     else { continue }
@@ -224,6 +233,24 @@ final class BucketStatisticsStore {
                 month = next
             }
         }
+    }
+
+    @MainActor
+    private func fetchMonthByMonth(
+        from start: Date, to end: Date, interval: Int
+    ) async -> [MainDataItem] {
+        var samples: [MainDataItem] = []
+        for month in months(from: start, to: end) {
+            if Task.isCancelled { return samples }
+            let next = calendar.date(byAdding: .month, value: 1, to: month) ?? end
+            let data = try? await energyManager.fetchMainData(
+                from: ChartPlotSpace.toApi(max(month, start)),
+                to: ChartPlotSpace.toApi(min(next, end)),
+                interval: interval
+            )
+            samples += data?.data ?? []
+        }
+        return samples
     }
 
     /// Cuts a run into pieces of at most twelve months.
@@ -264,7 +291,10 @@ final class BucketStatisticsStore {
             }
         }
         if let open = runStart {
-            let last = calendar.date(from: calendar.dateComponents([.year, .month], from: end))
+            // `end` is exclusive: at midnight on the 1st that month is not part of it.
+            let last = calendar.date(
+                from: calendar.dateComponents([.year, .month], from: end.addingTimeInterval(-1))
+            )
             let closing = calendar.date(byAdding: .month, value: 1, to: last ?? end) ?? end
             runs.append(open..<max(closing, open.addingTimeInterval(60)))
         }
