@@ -25,6 +25,18 @@ enum HistoryDisplay: String, Identifiable {
         }
     }
 
+    /// What is drawn, without how: "Autarky", not "Map: Autarky".
+    var subject: LocalizedStringResource {
+        switch self {
+        case .overview: "Overview"
+        case .mapBalance, .balance: "Balance"
+        case .mapAutarky: "Autarky"
+        case .mapSelfConsumption: "Self-consumption"
+        case .flow: "Flow"
+        case .bars: "Bars"
+        }
+    }
+
     var name: Text {
         if let metric {
             return Text("Map") + Text(verbatim: ": ") + Text(metric.label)

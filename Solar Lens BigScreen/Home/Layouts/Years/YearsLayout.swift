@@ -13,7 +13,13 @@ struct YearsLayout: View {
                     HStack(spacing: 30) {
                         Text(DashboardSlot.years.title)
                             .font(.headline)
-                        HistoryDisplayCaption(slot: .years)
+                        HistoryDisplayCaption(slot: .years, showsName: false)
+                    }
+                    .overlay {
+                        Text(display.subject)
+                            .font(.title3)
+                            .fontWeight(.semibold)
+                            .fixedSize()
                     }
                     .shadow(color: .black.opacity(0.35), radius: 6)
                     .padding(.horizontal, 20)
@@ -49,30 +55,34 @@ struct YearsLayout: View {
             }
         } else {
             let strongest = strongest(of: years, display: display)
+            let rows = rows(of: years)
 
             VStack(spacing: 20) {
-                ForEach(rows(of: years), id: \.self) { row in
+                ForEach(rows, id: \.self) { row in
                     HStack(spacing: 20) {
                         ForEach(row, id: \.self) { year in
                             YearWidget(
                                 year: year, display: display, commonStrongest: strongest
                             )
                         }
-                        // Keeps a lone year the size of the others.
-                        if row.count < rows(of: years)[0].count {
+                        // Keeps a third year the size of the others.
+                        if row.count < rows[0].count {
                             Color.clear
                         }
                     }
+                    // A single year is no wider than one of several.
+                    .frame(maxWidth: years.count == 1 ? 920 : .infinity)
+                    // A lone row would stretch its tiles to the full height.
+                    .frame(maxHeight: rows.count == 1 ? 620 : .infinity)
                 }
             }
         }
     }
 
-    /// Two years go below each other, three or four in two columns.
+    /// Two years next to each other.
     private func rows(of years: [Int]) -> [[Int]] {
-        let columns = years.count > 2 ? 2 : 1
-        return stride(from: 0, to: years.count, by: columns).map {
-            Array(years[$0..<min($0 + columns, years.count)])
+        stride(from: 0, to: years.count, by: 2).map {
+            Array(years[$0..<min($0 + 2, years.count)])
         }
     }
 

@@ -45,11 +45,12 @@ private struct QuietButtonStyle: ButtonStyle {
 struct HistoryDisplayCaption: View {
     @Environment(DashboardControl.self) private var control
     var slot: DashboardSlot
+    var showsName = true
 
     var body: some View {
         let display = control.display(for: slot)
         // The overview speaks for itself and needs the room.
-        let isNamed = display != .overview
+        let isNamed = showsName && display != .overview
 
         HStack(spacing: 16) {
             if isNamed {

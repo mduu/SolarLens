@@ -10,7 +10,7 @@ struct YearWidget: View {
     var commonStrongest: Double
 
     var body: some View {
-        WidgetBase(title: "\(String(year))") {
+        WidgetBase(title: LocalizedStringResource(stringLiteral: String(year))) {
             if let metric = display.metric {
                 FittedHeatMap(
                     rows: EfficiencyHeatMap.yearByDay(
