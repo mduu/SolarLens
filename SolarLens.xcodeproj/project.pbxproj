@@ -435,7 +435,6 @@
 				Features/Consumption/Charging/ChargingModeLabelView.swift,
 				Features/Consumption/Charging/ChargingOptionsPopupView.swift,
 				Features/Consumption/ConsumptionPieChart.swift,
-				Features/Consumption/ConsumptionSourcePieChart.swift,
 				Features/Consumption/ConsumptionTodayInfoView.swift,
 				Features/Consumption/DeviceIconView.swift,
 				Layouts/FlowLayout.swift,
@@ -577,13 +576,6 @@
 			);
 			target = 495539B52CECF51A00D2FE19 /* Solar Lens WidgetsExtension */;
 		};
-		49F4F4102E9B83A000F5E705 /* Exceptions for "Solar Lens BigScreen" folder in "Solar Lens Watch App" target */ = {
-			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
-			membershipExceptions = (
-				Home/Widgets/Today/TodayConsumptionView.swift,
-			);
-			target = 494882B42CA8443300C59146 /* Solar Lens Watch App */;
-		};
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -627,9 +619,6 @@
 		};
 		494F1A922E4BB61C00647150 /* Solar Lens BigScreen */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
-			exceptions = (
-				49F4F4102E9B83A000F5E705 /* Exceptions for "Solar Lens BigScreen" folder in "Solar Lens Watch App" target */,
-			);
 			path = "Solar Lens BigScreen";
 			sourceTree = "<group>";
 		};

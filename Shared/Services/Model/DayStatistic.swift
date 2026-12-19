@@ -1,6 +1,6 @@
 internal import Foundation
 
-struct DayStatistic {
+struct DayStatistic: Equatable {
     var day: Date
     var consumption: Double
     var production: Double

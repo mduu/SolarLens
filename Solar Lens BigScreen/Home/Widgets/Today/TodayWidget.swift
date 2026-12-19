@@ -4,6 +4,7 @@ struct TodayWidget: View {
     @Environment(CurrentBuildingState.self) var buildings: CurrentBuildingState
 
     @State private var todayConsumption: MainData? = nil
+    @State private var todayTotals: DayStatistic?
     @State private var refreshTimer: Timer?
 
     var body: some View {
@@ -28,20 +29,22 @@ struct TodayWidget: View {
 
             Spacer()
 
-            TodayConsumptionView(
-                consumptionTodayInWatts: buildings.overviewData.todayConsumption,
-                todayGridImported: buildings.overviewData.todayGridImported
-            )
-            .padding(.top)
-            .frame(minHeight: 180)
+            if let todayTotals {
+                EnergyFlowDiagram(
+                    totals: todayTotals,
+                    height: 360,
+                    useAlternativeColors: true
+                )
+            } else {
+                ProgressView()
+            }
 
-            TodayProductionView(
-                productionTodayInWatts: buildings.overviewData.todayProduction,
-                todayGridExported: buildings.overviewData.todayGridExported
-            )
-            .padding(.top)
-            .frame(minHeight: 180)
-
+            Spacer()
+        }
+        .onChange(of: currentTotals, initial: true) { _, newTotals in
+            // Every refresh clears the statistics until they arrive a moment
+            // later; keeping the last ones stops the diagram from flickering.
+            if let newTotals { todayTotals = newTotals }
         }
         .onAppear {
 
@@ -70,6 +73,22 @@ struct TodayWidget: View {
             }
         }
 
+    }
+
+    private var currentTotals: DayStatistic? {
+        let overview = buildings.overviewData
+        guard let consumption = overview.todayConsumption,
+            let production = overview.todayProduction,
+            let imported = overview.todayGridImported
+        else { return nil }
+
+        return DayStatistic(
+            day: Date.todayStartOfDay(),
+            consumption: consumption,
+            production: production,
+            imported: Double(imported),
+            exported: Double(overview.todayGridExported)
+        )
     }
 
     private func fetch() async {

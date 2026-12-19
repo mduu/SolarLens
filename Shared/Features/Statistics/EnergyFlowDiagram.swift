@@ -16,19 +16,39 @@ struct EnergyFlowDiagram: View {
     var totals: DayStatistic
     /// Taller on the iPad dashboard, where the diagram is the centrepiece.
     var height: CGFloat = 200
+    /// For text and bands on top of a photo: the house in white, as in the
+    /// BigScreen charts, and labels at full strength.
+    var useAlternativeColors: Bool = false
 
     @Environment(\.colorScheme) private var colorScheme
 
     private let solarColor = SerieColors.productionColor(useAlternativeColors: false)
-    private let houseColor = SerieColors.consumptionColor(useAlternativeColors: false)
+    private var houseColor: Color {
+        SerieColors.consumptionColor(useAlternativeColors: useAlternativeColors)
+    }
     private let importColor = StatisticsSeries.imported.color
     private let exportColor = StatisticsSeries.exported.color
 
+    private var labelColor: Color { useAlternativeColors ? .primary : .secondary }
+
+    #if os(tvOS)
+        private let nameFont = Font.system(size: 24)
+        private let figureFont = Font.system(size: 28, weight: .semibold)
+        private let rateFont = Font.system(size: 22, weight: .medium)
+        /// tvOS text is about twice as large, and everything around it follows.
+        private let scale: CGFloat = 1.9
+    #else
+        private let nameFont = Font.caption
+        private let figureFont = Font.subheadline.weight(.semibold)
+        private let rateFont = Font.caption2.weight(.medium)
+        private let scale: CGFloat = 1
+    #endif
+
     /// The least space kept free on each side for a node's name and figure,
     /// so the diagram does not jump about as short labels come and go.
-    private let minimumLabelWidth: CGFloat = 72
-    private let nodeWidth: CGFloat = 7
-    private let nodeGap: CGFloat = 16
+    private var minimumLabelWidth: CGFloat { 72 * scale }
+    private var nodeWidth: CGFloat { 7 * scale }
+    private var nodeGap: CGFloat { 16 * scale }
 
     private var useMWh: Bool {
         max(totals.production, totals.consumption) >= 1_000_000
@@ -97,14 +117,13 @@ struct EnergyFlowDiagram: View {
         func labelSpace(_ entries: [(name: LocalizedStringKey, wattHours: Double)]) -> CGFloat {
             let widest = entries.map { entry in
                 max(
-                    context.resolve(Text(entry.name).font(.caption)).measure(in: size).width,
+                    context.resolve(Text(entry.name).font(nameFont)).measure(in: size).width,
                     context.resolve(
-                        Text(verbatim: format(entry.wattHours))
-                            .font(.subheadline).fontWeight(.semibold)
+                        Text(verbatim: format(entry.wattHours)).font(figureFont)
                     ).measure(in: size).width
                 )
             }.max() ?? 0
-            return min(max(widest + 10, minimumLabelWidth), size.width * 0.36)
+            return min(max(widest + 10 * scale, minimumLabelWidth), size.width * 0.36)
         }
 
         var leftLabels: [(name: LocalizedStringKey, wattHours: Double)] = []
@@ -183,7 +202,7 @@ struct EnergyFlowDiagram: View {
 
         func node(_ x: Double, _ top: Double, _ bottom: Double, _ color: Color) {
             let rect = CGRect(x: x, y: top, width: nodeWidth, height: max(bottom - top, 2))
-            context.fill(Path(roundedRect: rect, cornerRadius: 3), with: .color(color))
+            context.fill(Path(roundedRect: rect, cornerRadius: 3 * scale), with: .color(color))
         }
         if hasSolar { node(left, solarTop, solarBottom, solarColor) }
         if hasImport { node(left, importTop, importBottom, importColor) }
@@ -193,15 +212,15 @@ struct EnergyFlowDiagram: View {
         // Labels sit beside their node's middle, pushed apart where two
         // slim nodes would otherwise stack their text on top of each other.
         func label(_ name: LocalizedStringKey, _ wattHours: Double, at y: Double, leading: Bool) {
-            let x = leading ? left - 8 : right + nodeWidth + 8
+            let x = leading ? left - 8 * scale : right + nodeWidth + 8 * scale
             let anchor: UnitPoint = leading ? .trailing : .leading
             context.draw(
-                Text(name).font(.caption).foregroundStyle(.secondary),
-                at: CGPoint(x: x, y: y - 8), anchor: anchor
+                Text(name).font(nameFont).foregroundStyle(labelColor),
+                at: CGPoint(x: x, y: y - 8 * scale), anchor: anchor
             )
             context.draw(
-                Text(verbatim: format(wattHours)).font(.subheadline).fontWeight(.semibold),
-                at: CGPoint(x: x, y: y + 9), anchor: anchor
+                Text(verbatim: format(wattHours)).font(figureFont),
+                at: CGPoint(x: x, y: y + 9 * scale), anchor: anchor
             )
         }
 
@@ -220,18 +239,25 @@ struct EnergyFlowDiagram: View {
         if hasHouse { label("Consumption", consumption, at: houseY, leading: false) }
 
         // The one ratio the picture is really about, on the band that shows it.
-        if hasSolar, kept > threshold, min(solarBottom - solarSplit, houseSplit - houseTop) > 22,
+        if hasSolar, kept > threshold, min(solarBottom - solarSplit, houseSplit - houseTop) > 22 * scale,
             let rate = totals.selfConsumptionRate
         {
             let formatted = rate.localized(decimals: 0)
-            context.draw(
+            let text = context.resolve(
                 Text("\(formatted)% self-consumed")
-                    .font(.caption2).fontWeight(.medium).foregroundStyle(.secondary),
-                at: CGPoint(
-                    x: (left + nodeWidth + right) / 2,
-                    y: (solarSplit + solarBottom + houseTop + houseSplit) / 4
-                )
+                    .font(rateFont).foregroundStyle(labelColor)
             )
+            // Long translations shrink rather than run into the nodes.
+            let available = right - left - nodeWidth - 12 * scale
+            let fit = min(1, available / text.measure(in: size).width)
+
+            var labelContext = context
+            labelContext.translateBy(
+                x: (left + nodeWidth + right) / 2,
+                y: (solarSplit + solarBottom + houseTop + houseSplit) / 4
+            )
+            labelContext.scaleBy(x: fit, y: fit)
+            labelContext.draw(text, at: .zero)
         }
     }
 
@@ -240,7 +266,7 @@ struct EnergyFlowDiagram: View {
     private func spread(
         _ upper: Double, _ lower: Double, both: Bool, height: Double
     ) -> (Double, Double) {
-        let inset = 17.0, minimumDistance = 38.0
+        let inset = 17.0 * scale, minimumDistance = 38.0 * scale
         var first = min(max(upper, inset), height - inset)
         var second = min(max(lower, inset), height - inset)
         guard both, second - first < minimumDistance else { return (first, second) }
