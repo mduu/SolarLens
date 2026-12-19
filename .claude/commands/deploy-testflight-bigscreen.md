@@ -32,40 +32,20 @@ Always show ALL steps. Mark completed steps with ✅, the current step with 👨
 4. Never touch `APP_VERSION` or `APP_VERSION_BUILDNO`: they belong to the iOS/watchOS app.
 5. Tell the user the marketing version (`MARKETING_VERSION` in the same blocks) and the new build number.
 
-## Step 2: Archive the project
-
-The archive path **must** use Xcode's dated subfolder convention so the archive appears correctly in Xcode Organizer with distribution status tracking.
+## Steps 2–3: Archive the project and verify it
 
 ```bash
-ARCHIVE_PATH="$HOME/Library/Developer/Xcode/Archives/$(date '+%Y-%m-%d')/Solar Lens BigScreen $(date '+%d-%m-%Y, %H.%M').xcarchive" && \
-xcodebuild -project SolarLens.xcodeproj \
-  -scheme "Solar Lens BigScreen" \
-  -configuration Release \
-  -archivePath "$ARCHIVE_PATH" \
-  -destination 'generic/platform=tvOS' \
-  -allowProvisioningUpdates \
-  archive && echo "ARCHIVE_PATH=$ARCHIVE_PATH"
+.claude/scripts/archive-bigscreen.sh
 ```
 
-The target uses automatic signing. `-allowProvisioningUpdates` lets Xcode create or renew the tvOS
-profile; without it the archive fails as soon as no valid profile is on this Mac.
+The script archives into Xcode's dated folder, so the archive appears in Xcode Organizer. It then
+exports a copy signed for the App Store and checks version, build number, signature and
+entitlements. It uploads nothing. The archive itself is unsigned on purpose; the script explains why.
 
-Save the `ARCHIVE_PATH` value — you will need it in the next steps.
+Save the `ARCHIVE_PATH` value from the last line, you will need it in the next step.
 
-If the archive fails, read the build output, analyze errors, fix them, and retry (up to 3 times).
-
-## Step 3: Verify the archive before uploading
-
-```bash
-APP="$ARCHIVE_PATH/Products/Applications/Solar Lens BigScreen.app" && \
-plutil -p "$APP/Info.plist" | grep -E '"CFBundle(Identifier|ShortVersionString|Version)"' && \
-codesign --verify --deep --strict "$APP" && echo "signature OK"
-```
-
-The bundle ID must be `com.marcduerst.solarlens-bigscreen`, and version and build number must match
-the bump. **If anything differs, do not upload**; report it to the user.
-
-There is no `aps-environment` check as in the iOS flow: BigScreen does not register for pushes.
+**If the script prints `STOP`, do not upload.** For compile errors: fix them and retry (up to 3
+times). For anything about signing or entitlements: report it to the user.
 
 ## Step 4: Distribute to TestFlight
 
