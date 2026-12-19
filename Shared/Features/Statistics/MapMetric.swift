@@ -62,10 +62,15 @@ enum MapMetric: String, CaseIterable, Identifiable {
 
     /// The figure as written into a tile. The unit is not part of it; the
     /// shares get `unitSuffix`, the balance names its unit under the map.
-    func text(for value: Double) -> String {
+    func text(for value: Double, balanceInMWh: Bool = false) -> String {
         switch self {
         case .autarky, .selfConsumption:
             return "\(Int(value.rounded()))"
+        case .balance where balanceInMWh:
+            let megawattHours = (value / 100_000).rounded() / 10
+            guard megawattHours != 0 else { return "0" }
+            return (megawattHours > 0 ? "+" : "−")
+                + abs(megawattHours).localized(decimals: 1)
         case .balance:
             let kilowattHours = Int((value / 1000).rounded())
             guard kilowattHours != 0 else { return "0" }
@@ -171,11 +176,19 @@ struct MapMetricScale: View {
                         endPoint: .trailing
                     )
                 )
-                .frame(width: 44, height: 6)
+                #if os(tvOS)
+                    .frame(width: 80, height: 10)
+                #else
+                    .frame(width: 44, height: 6)
+                #endif
             Text(verbatim: metric.scaleEnds.high)
         }
-        .font(.caption2)
-        .foregroundStyle(.secondary)
+        #if os(tvOS)
+            .font(.system(size: 20))
+        #else
+            .font(.caption2)
+            .foregroundStyle(.secondary)
+        #endif
         .fixedSize()
     }
 }

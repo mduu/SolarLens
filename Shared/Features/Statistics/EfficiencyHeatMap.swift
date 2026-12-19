@@ -38,14 +38,42 @@ struct EfficiencyHeatMap: View {
     /// hold it.
     var showsValues = false
 
+    /// For tiles that sum up whole months and have no room for four digits.
+    var balanceInMWh = false
+
     @Binding var metric: MapMetric
 
     /// Lets a horizontal swipe page through time, as it does on the charts
     /// this view takes the place of.
     var scrollConfig: ChartTimeScrollConfig?
 
-    private let labelWidth: CGFloat = 30
-    private let gap: CGFloat = 2
+    /// The metric picker and the explanation under the grid. BigScreen leaves
+    /// them out: there the remote switches the metric.
+    var showsLegend = true
+
+    /// Puts several maps on one scale. Without it each map reads its balance
+    /// against its own strongest tile, and two years could not be compared.
+    var commonStrongest: Double?
+
+    #if os(tvOS)
+        static let labelRowHeight: CGFloat = 24
+        static let gap: CGFloat = 3
+        private let labelWidth: CGFloat = 54
+        private let labelFont = Font.system(size: 18)
+        private let columnLabelFont = Font.system(size: 16)
+        private let valueFont = Font.system(size: 18, weight: .semibold, design: .rounded)
+        private let labelStyle = HierarchicalShapeStyle.primary
+    #else
+        static let labelRowHeight: CGFloat = 12
+        static let gap: CGFloat = 2
+        private let labelWidth: CGFloat = 30
+        private let labelFont = Font.caption2
+        private let columnLabelFont = Font.system(size: 9)
+        private let valueFont = Font.system(size: 11, weight: .semibold, design: .rounded)
+        private let labelStyle = HierarchicalShapeStyle.secondary
+    #endif
+
+    private var gap: CGFloat { Self.gap }
 
     private var columnCount: Int { rows.map(\.cells.count).max() ?? 0 }
 
@@ -62,15 +90,15 @@ struct EfficiencyHeatMap: View {
 
     var body: some View {
         // Once per render, not once per tile.
-        let strongest = strongest
+        let strongest = commonStrongest ?? strongest
 
         VStack(spacing: 10) {
             VStack(spacing: gap) {
                 ForEach(rows) { row in
                     HStack(spacing: gap) {
                         Text(verbatim: row.label)
-                            .font(.caption2)
-                            .foregroundStyle(.secondary)
+                            .font(labelFont)
+                            .foregroundStyle(labelStyle)
                             .lineLimit(1)
                             .frame(width: labelWidth, alignment: .leading)
 
@@ -81,11 +109,11 @@ struct EfficiencyHeatMap: View {
                 }
 
                 HStack(spacing: gap) {
-                    Color.clear.frame(width: labelWidth, height: 12)
+                    Color.clear.frame(width: labelWidth, height: Self.labelRowHeight)
                     ForEach(0..<columnCount, id: \.self) { column in
                         Text(verbatim: columnLabels[column] ?? "")
-                            .font(.system(size: 9))
-                            .foregroundStyle(.secondary)
+                            .font(columnLabelFont)
+                            .foregroundStyle(labelStyle)
                             .fixedSize()
                             .frame(maxWidth: .infinity, alignment: showsValues ? .center : .leading)
                     }
@@ -93,9 +121,11 @@ struct EfficiencyHeatMap: View {
             }
             .timePaging(scrollConfig)
 
-            MapMetricPicker(metric: $metric)
+            if showsLegend {
+                MapMetricPicker(metric: $metric)
 
-            MapMetricCaption(metric: metric)
+                MapMetricCaption(metric: metric)
+            }
         }
     }
 
@@ -113,8 +143,8 @@ struct EfficiencyHeatMap: View {
                     .frame(height: cellHeight)
                     .overlay {
                         if showsValues {
-                            Text(verbatim: metric.text(for: value))
-                                .font(.system(size: 11, weight: .semibold, design: .rounded))
+                            Text(verbatim: metric.text(for: value, balanceInMWh: balanceInMWh))
+                                .font(valueFont)
                                 .monospacedDigit()
                                 .minimumScaleFactor(0.6)
                                 .lineLimit(1)
