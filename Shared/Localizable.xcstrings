@@ -1989,13 +1989,13 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Toutes les heures"
+            "value" : "Depuis le début"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tutti gli orari"
+            "value" : "Dall’inizio"
           }
         }
       }
