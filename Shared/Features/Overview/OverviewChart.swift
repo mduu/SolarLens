@@ -97,10 +97,18 @@ struct OverviewChart: View {
                             .foregroundStyle(.primary)
                         #endif
 
-                    AxisValueLabel()
-                        #if os(tvOS)
-                            .foregroundStyle(.primary)
-                        #endif
+                    #if os(tvOS)
+                        // A styled default label renders blank on tvOS 27, so
+                        // the number is drawn explicitly.
+                        AxisValueLabel {
+                            if let kW = value.as(Double.self) {
+                                Text(kW, format: .number)
+                                    .foregroundColor(.white)
+                            }
+                        }
+                    #else
+                        AxisValueLabel()
+                    #endif
                 }
             }
             .chartYAxisLabel {
