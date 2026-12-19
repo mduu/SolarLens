@@ -94,13 +94,11 @@ struct GridScreen: View {
 
         }  // :ZStack
         .onAppear {
-            isLoading = true
-
             Task {
+                isLoading = true
                 await fetchData()
+                isLoading = false
             }
-
-            isLoading = false
         }
     }
 
