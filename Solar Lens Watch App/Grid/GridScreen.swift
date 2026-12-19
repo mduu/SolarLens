@@ -3,7 +3,7 @@ import SwiftUI
 struct GridScreen: View {
     @Environment(CurrentBuildingState.self) var model: CurrentBuildingState
     @State var isLoading = false
-    @State var energyManager: EnergyManager = SolarManager()
+    @State var energyManager: EnergyManager = SolarManager.shared
     @State var statisticsOverview: StatisticsOverview? = nil
     @State var lastStatisticsUpdate: Date? = nil
     @State private var importCost: Double?
