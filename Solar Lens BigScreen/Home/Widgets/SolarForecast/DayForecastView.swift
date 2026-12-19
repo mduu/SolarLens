@@ -128,7 +128,7 @@ struct DayForecastView: View {
                         .minimumScaleFactor(0.6)
                 }
             }
-            .frame(width: 70, alignment: .trailing)
+            .frame(width: 105, alignment: .trailing)
         }
         .frame(maxWidth: .infinity, minHeight: 28, alignment: .center)
         .accessibilityElement(children: .combine)
