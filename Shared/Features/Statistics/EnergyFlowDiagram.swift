@@ -35,12 +35,14 @@ struct EnergyFlowDiagram: View {
         private let nameFont = Font.system(size: 24)
         private let figureFont = Font.system(size: 28, weight: .semibold)
         private let rateFont = Font.system(size: 22, weight: .medium)
+        private let shareFont = Font.system(size: 22, weight: .light)
         /// tvOS text is about twice as large, and everything around it follows.
         private let scale: CGFloat = 1.9
     #else
         private let nameFont = Font.caption
         private let figureFont = Font.subheadline.weight(.semibold)
         private let rateFont = Font.caption2.weight(.medium)
+        private let shareFont = Font.caption2
         private let scale: CGFloat = 1
     #endif
 
@@ -56,6 +58,13 @@ struct EnergyFlowDiagram: View {
 
     private func format(_ wattHours: Double) -> String {
         wattHours.formatWattHours(asMWh: useMWh, withUnit: true)
+    }
+
+    /// The first figure's share of both, in whole percent. The other one gets
+    /// the remainder, so rounding never makes a side add up to 101.
+    private func share(_ wattHours: Double, and other: Double) -> Double {
+        let sum = wattHours + other
+        return sum > 0 ? (wattHours / sum * 100).rounded() : 0
     }
 
     var body: some View {
@@ -211,32 +220,44 @@ struct EnergyFlowDiagram: View {
 
         // Labels sit beside their node's middle, pushed apart where two
         // slim nodes would otherwise stack their text on top of each other.
-        func label(_ name: LocalizedStringKey, _ wattHours: Double, at y: Double, leading: Bool) {
+        func label(
+            _ name: LocalizedStringKey, _ wattHours: Double, share: Double,
+            at y: Double, leading: Bool
+        ) {
             let x = leading ? left - 8 * scale : right + nodeWidth + 8 * scale
             let anchor: UnitPoint = leading ? .trailing : .leading
             context.draw(
                 Text(name).font(nameFont).foregroundStyle(labelColor),
-                at: CGPoint(x: x, y: y - 8 * scale), anchor: anchor
+                at: CGPoint(x: x, y: y - 17 * scale), anchor: anchor
             )
             context.draw(
                 Text(verbatim: format(wattHours)).font(figureFont),
-                at: CGPoint(x: x, y: y + 9 * scale), anchor: anchor
+                at: CGPoint(x: x, y: y), anchor: anchor
+            )
+            context.draw(
+                Text(verbatim: "\(share.localized(decimals: 0))%")
+                    .font(shareFont).foregroundStyle(labelColor),
+                at: CGPoint(x: x, y: y + 17 * scale), anchor: anchor
             )
         }
+
+        // What each figure contributes to its side of the picture.
+        let solarShare = share(production, and: imported)
+        let exportShare = share(exported, and: consumption)
 
         let (solarY, importY) = spread(
             (solarTop + solarBottom) / 2, (importTop + importBottom) / 2,
             both: hasSolar && hasImport, height: size.height
         )
-        if hasSolar { label("Solar", production, at: solarY, leading: true) }
-        if hasImport { label("Import", imported, at: importY, leading: true) }
+        if hasSolar { label("Solar", production, share: solarShare, at: solarY, leading: true) }
+        if hasImport { label("Import", imported, share: 100 - solarShare, at: importY, leading: true) }
 
         let (exportY, houseY) = spread(
             exportBottom / 2, (houseTop + houseBottom) / 2,
             both: hasExport && hasHouse, height: size.height
         )
-        if hasExport { label("Export", exported, at: exportY, leading: false) }
-        if hasHouse { label("Consumption", consumption, at: houseY, leading: false) }
+        if hasExport { label("Export", exported, share: exportShare, at: exportY, leading: false) }
+        if hasHouse { label("Consumption", consumption, share: 100 - exportShare, at: houseY, leading: false) }
 
         // The one ratio the picture is really about, on the band that shows it.
         if hasSolar, kept > threshold, min(solarBottom - solarSplit, houseSplit - houseTop) > 22 * scale,
@@ -266,7 +287,7 @@ struct EnergyFlowDiagram: View {
     private func spread(
         _ upper: Double, _ lower: Double, both: Bool, height: Double
     ) -> (Double, Double) {
-        let inset = 17.0 * scale, minimumDistance = 38.0 * scale
+        let inset = 25.0 * scale, minimumDistance = 52.0 * scale
         var first = min(max(upper, inset), height - inset)
         var second = min(max(lower, inset), height - inset)
         guard both, second - first < minimumDistance else { return (first, second) }
