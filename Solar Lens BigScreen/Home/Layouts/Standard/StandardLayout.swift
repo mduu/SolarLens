@@ -21,7 +21,8 @@ struct StandardLayout: View {
 
             FooterView(
                 isLoading: buildings.isLoading,
-                lastUpdate: buildings.overviewData.lastSuccessServerFetch
+                lastUpdate: buildings.overviewData.lastSuccessServerFetch,
+                otherPage: DashboardSlot.years.title
             )
             .frame(maxHeight: 50)
             .padding(.all, 0)
@@ -34,4 +35,6 @@ struct StandardLayout: View {
     StandardLayout()
         .environment(CurrentBuildingState.fake())
         .environment(UiContext())
+        .environment(DashboardControl())
+        .environment(DashboardHistory(energyManager: FakeEnergyManager.instance()))
 }

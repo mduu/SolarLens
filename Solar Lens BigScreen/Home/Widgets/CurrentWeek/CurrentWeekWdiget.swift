@@ -1,65 +1,58 @@
 import SwiftUI
 
 struct CurrentWeekWdiget: View {
-    @Environment(CurrentBuildingState.self) var buildings: CurrentBuildingState
-    @State private var refreshTimer: Timer?
-    @State private var weekData: [DayStatistic]?
-    @State private var lastSuccessfulFetch: Date?
+    @Environment(DashboardHistory.self) private var history
 
     var body: some View {
-        WidgetBase(title: "Week") {
-            VStack {
-                WeekOverviewChartView(weekData: weekData)
+        SwitchableWidget(slot: .week) { display in
+            WidgetBase(title: DashboardSlot.week.title) {
+                HistoryDisplayCaption(slot: .week)
 
-                Spacer()
+                chart(display)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
         .frame(maxHeight: 500)
-        .onAppear {
-
-            Task {
-                await fetch()
-            }
-
-            if refreshTimer == nil {
-                refreshTimer = Timer.scheduledTimer(
-                    withTimeInterval: 15,
-                    repeats: true
-                ) {
-                    _ in
-                    if lastSuccessfulFetch.isOlderThen(secondsSinceNow: 120) {
-                        Task {
-                            await fetch()
-                        }
-                    }
-                }
-
-            }
-
-        }
-        .onDisappear {
-            if let refreshTimer {
-                refreshTimer.invalidate()
-                self.refreshTimer = nil
-            }
-        }
-
+        .task { await keepFresh(history.loadWeek) }
     }
 
-    private func fetch() async {
-        let newConsumptionData = await buildings.fetchStatisticsForPast7Days()
-
-        // An undecodable response arrives as an empty list, not as nil.
-        guard let newConsumptionData, !newConsumptionData.isEmpty else {
-            return
+    @ViewBuilder
+    private func chart(_ display: HistoryDisplay) -> some View {
+        if let metric = display.metric {
+            FittedHeatMap(
+                rows: EfficiencyHeatMap.weekByHour(history.weekHours, week: history.week),
+                columnLabels: EfficiencyHeatMap.hourColumnLabels,
+                metric: metric
+            )
+        } else if display == .flow {
+            FittedHeight { height in
+                EnergyFlowDiagram(
+                    totals: history.weekTotals, height: height, useAlternativeColors: true
+                )
+            }
+        } else if display == .balance {
+            FittedHeight { height in
+                EnergyBalanceChart(
+                    data: history.weekDays,
+                    xUnit: .day,
+                    xLabelFormat: .weekday,
+                    // Room for the total underneath.
+                    chartHeight: max(height - 55, 100),
+                    visibleUnitCount: 7
+                )
+            }
+        } else {
+            FittedHeight { height in
+                WeekOverviewChartView(
+                    weekData: history.weekDays, chartHeight: max(height - 35, 100)
+                )
+            }
         }
-
-        weekData = newConsumptionData
-        lastSuccessfulFetch = Date()
     }
 }
 
 #Preview {
     CurrentWeekWdiget()
-        .environment(CurrentBuildingState.fake())
+        .environment(DashboardControl())
+        .environment(DashboardHistory(energyManager: FakeEnergyManager.instance()))
 }

@@ -233,6 +233,10 @@ exports without overloading the Solar Manager server.
 - No symbol effects (limited tvOS support)
 - Simpler component variants (`small: true`)
 - Focus-based navigation (Apple TV remote)
+- Two pages: the dashboard and "Years" (one widget per year), switched with Play/Pause
+- A click switches a history widget (Week, All times, Years) to its next display. This is temporary: `DashboardControl` returns to the defaults from the settings after 5 minutes, or tours all displays if the user turned that on
+- Focus ring and hints only show for a few seconds after the remote was used; a wall display stays calm
+- Charts on the dashboard take their height from `FittedHeight`; a fixed height that is too tall pushes the layout off the screen
 
 ## Spacing & Layout Tokens
 

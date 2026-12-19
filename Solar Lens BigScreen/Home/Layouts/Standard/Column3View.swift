@@ -21,5 +21,7 @@ struct Column3View: View {
         Column3View()
             .frame(maxWidth: 600)
             .environment(CurrentBuildingState.fake())
+            .environment(DashboardControl())
+            .environment(DashboardHistory(energyManager: FakeEnergyManager.instance()))
     }
 }

@@ -32,6 +32,8 @@ struct SettingsScreen: View {
                 VStack {
                     ServerInfoView()
 
+                    DashboardConfigurationView()
+
                     Spacer()
                 }
                 .frame(maxWidth: .infinity)

@@ -3,6 +3,10 @@ import SwiftUI
 struct FooterView: View {
     var isLoading: Bool
     var lastUpdate: Date?
+    /// Where Play/Pause leads, shown while the remote is in use.
+    var otherPage: LocalizedStringResource
+
+    @Environment(DashboardControl.self) private var control
 
     var body: some View {
         VStack {
@@ -28,6 +32,17 @@ struct FooterView: View {
 
                 Spacer()
 
+                if control.isHighlighted {
+                    Label {
+                        Text(otherPage)
+                    } icon: {
+                        Image(systemName: "playpause.fill")
+                    }
+                    .font(.footnote)
+
+                    Spacer()
+                }
+
                 HStack(spacing: 10) {
                     PoweredBySolarLens()
                 }
@@ -42,22 +57,27 @@ struct FooterView: View {
 
         FooterView(
             isLoading: true,
-            lastUpdate: Date()
+            lastUpdate: Date(),
+            otherPage: "Years"
         )
 
         FooterView(
             isLoading: false,
-            lastUpdate: Date()
+            lastUpdate: Date(),
+            otherPage: "Years"
         )
 
         FooterView(
             isLoading: true,
-            lastUpdate: nil
+            lastUpdate: nil,
+            otherPage: "Years"
         )
 
         FooterView(
             isLoading: false,
-            lastUpdate: nil
+            lastUpdate: nil,
+            otherPage: "Years"
         )
     }
+    .environment(DashboardControl())
 }

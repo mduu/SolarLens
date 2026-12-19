@@ -3,6 +3,7 @@ import SwiftUI
 
 struct WeekOverviewChartView: View {
     var weekData: [DayStatistic]?
+    var chartHeight: CGFloat = 300
 
     // Enum to represent the different energy types for the chart
     private enum EnergyType: String, CaseIterable {
@@ -10,6 +11,9 @@ struct WeekOverviewChartView: View {
         case production = "Solar"
         case imported = "Grid Import"
         case exported = "Grid Export"
+
+        /// What the legend shows.
+        var label: String { String(localized: String.LocalizationValue(rawValue)) }
 
         var color: Color {
             switch self {
@@ -35,32 +39,32 @@ struct WeekOverviewChartView: View {
                             x: .value("Day", daySum.day, unit: .day),
                             y: .value("Energy", daySum.production / 1000)
                         )
-                        .foregroundStyle(by: .value("Type", EnergyType.production.rawValue))
-                        .position(by: .value("Type", EnergyType.production.rawValue))
+                        .foregroundStyle(by: .value("Type", EnergyType.production.label))
+                        .position(by: .value("Type", EnergyType.production.label))
 
                         // Consumption bar
                         BarMark(
                             x: .value("Day", daySum.day, unit: .day),
                             y: .value("Energy", daySum.consumption / 1000)
                         )
-                        .foregroundStyle(by: .value("Type", EnergyType.consumption.rawValue))
-                        .position(by: .value("Type", EnergyType.consumption.rawValue))
+                        .foregroundStyle(by: .value("Type", EnergyType.consumption.label))
+                        .position(by: .value("Type", EnergyType.consumption.label))
 
                         // Grid Import bar
                         BarMark(
                             x: .value("Day", daySum.day, unit: .day),
                             y: .value("Energy", daySum.imported / 1000)
                         )
-                        .foregroundStyle(by: .value("Type", EnergyType.imported.rawValue))
-                        .position(by: .value("Type", EnergyType.imported.rawValue))
+                        .foregroundStyle(by: .value("Type", EnergyType.imported.label))
+                        .position(by: .value("Type", EnergyType.imported.label))
 
                         // Grid Export bar
                         BarMark(
                             x: .value("Day", daySum.day, unit: .day),
                             y: .value("Energy", daySum.exported / 1000)
                         )
-                        .foregroundStyle(by: .value("Type", EnergyType.exported.rawValue))
-                        .position(by: .value("Type", EnergyType.exported.rawValue))
+                        .foregroundStyle(by: .value("Type", EnergyType.exported.label))
+                        .position(by: .value("Type", EnergyType.exported.label))
                     }
                 }
                 .chartXAxis {
@@ -91,20 +95,20 @@ struct WeekOverviewChartView: View {
                     }
                 }
                 .chartForegroundStyleScale([
-                    EnergyType.consumption.rawValue: EnergyType.consumption.color,
-                    EnergyType.production.rawValue: EnergyType.production.color,
-                    EnergyType.imported.rawValue: EnergyType.imported.color,
-                    EnergyType.exported.rawValue: EnergyType.exported.color,
+                    EnergyType.consumption.label: EnergyType.consumption.color,
+                    EnergyType.production.label: EnergyType.production.color,
+                    EnergyType.imported.label: EnergyType.imported.color,
+                    EnergyType.exported.label: EnergyType.exported.color,
                 ])
                 .chartLegend(position: .bottom, alignment: .center)
-                .frame(height: 300)
+                .frame(height: chartHeight)
             } else {
                 ContentUnavailableView(
                     "No Data Available",
                     systemImage: "chart.bar.xaxis",
                     description: Text("Weekly statistics will appear here when data is available.")
                 )
-                .frame(height: 300)
+                .frame(height: chartHeight)
             }
         }
         .padding()

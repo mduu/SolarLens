@@ -9,6 +9,8 @@ struct WidgetHeaderView: View {
                 HStack {
                     Text(title)
                         .font(.headline)
+                        // Some backgrounds have the sun right behind a title.
+                        .shadow(color: .black.opacity(0.45), radius: 8)
                 }
             }
         }

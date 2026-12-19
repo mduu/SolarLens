@@ -6,6 +6,8 @@ struct HomeScreen: View {
     @State private var refreshTimer: Timer?
     @State private var solarForecastTimer: Timer?
     @State private var showSettings: Bool = false
+    @State private var control = DashboardControl()
+    @State private var history = DashboardHistory()
 
     @Environment(\.resetFocus) var resetFocus
     @Namespace private var namespace
@@ -22,9 +24,19 @@ struct HomeScreen: View {
             } else {
                 BackgroundView()
 
-                StandardLayout()
-                    .padding(.all, 30)
-                    .focusable()
+                Group {
+                    switch control.page {
+                    case .now: StandardLayout()
+                    case .years: YearsLayout()
+                    }
+                }
+                .padding(.all, 30)
+                .transition(.opacity)
+                .environment(control)
+                .environment(history)
+                .task(id: control.interactionCount) {
+                    await control.runIdleCycle()
+                }
             }
         }
         .ignoresSafeArea(.all)
@@ -37,7 +49,16 @@ struct HomeScreen: View {
             stopRefreshing()
         }
         .onExitCommand {
-            showSettings = !showSettings
+            if !showSettings && control.page == .years {
+                withAnimation { control.togglePage() }
+            } else {
+                control.reset()
+                showSettings = !showSettings
+            }
+        }
+        .onPlayPauseCommand {
+            guard !showSettings else { return }
+            withAnimation { control.togglePage() }
         }
 
     }
