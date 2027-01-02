@@ -36,6 +36,9 @@ struct SensorInfosV1Response : Codable {
         updatedAt = try? container.decode(String.self, forKey: .updatedAt)
         tag = try? container.decode(SensorInfosV1Tag.self, forKey: .tag)
         data = try? container.decode(SensorInfosV1Data.self, forKey: .data)
+        data?.batteryOptimization = try? container.decode(
+            SensorInfosV1BatteryOptimization.self, forKey: .data
+        )
     }
     
     /// Map the string value to a proper enum
@@ -136,7 +139,44 @@ struct SensorInfosV1Data: Codable {
     var powerCharge: Double?
     var powerDischarge: Double?
 
+    /// Filled by `SensorInfosV1Response`, not decoded with the rest.
+    var batteryOptimization: SensorInfosV1BatteryOptimization?
+
     var favorite: Bool?
     var maxDischargePower: Double?
     var maxChargePower: Double?
+}
+
+/// Tariff and Aria settings of a battery. The API documents them for writing
+/// only, so each one is decoded on its own: an unexpected type costs that one
+/// value instead of everything else known about the device.
+struct SensorInfosV1BatteryOptimization: Codable {
+    var tariffPriceLimitSocMin: Double?
+    var tariffPriceMode: Int?
+    var tariffAbsoluteChargeLimit: Double?
+    var tariffAbsoluteDischargeLimit: Double?
+    var tariffPercentageChargeLimit: Double?
+    var tariffPercentageDischargeLimit: Double?
+    var tariffOffsetChargeLimit: Double?
+    var tariffOffsetDischargeLimit: Double?
+    var tariffDischargeSocLimit: Double?
+    var mpcLowerSocLimit: Double?
+    var mpcUpperSocLimit: Double?
+    var mpcChargingFromGrid: Bool?
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        tariffPriceLimitSocMin = try? container.decode(Double.self, forKey: .tariffPriceLimitSocMin)
+        tariffPriceMode = try? container.decode(Int.self, forKey: .tariffPriceMode)
+        tariffAbsoluteChargeLimit = try? container.decode(Double.self, forKey: .tariffAbsoluteChargeLimit)
+        tariffAbsoluteDischargeLimit = try? container.decode(Double.self, forKey: .tariffAbsoluteDischargeLimit)
+        tariffPercentageChargeLimit = try? container.decode(Double.self, forKey: .tariffPercentageChargeLimit)
+        tariffPercentageDischargeLimit = try? container.decode(Double.self, forKey: .tariffPercentageDischargeLimit)
+        tariffOffsetChargeLimit = try? container.decode(Double.self, forKey: .tariffOffsetChargeLimit)
+        tariffOffsetDischargeLimit = try? container.decode(Double.self, forKey: .tariffOffsetDischargeLimit)
+        tariffDischargeSocLimit = try? container.decode(Double.self, forKey: .tariffDischargeSocLimit)
+        mpcLowerSocLimit = try? container.decode(Double.self, forKey: .mpcLowerSocLimit)
+        mpcUpperSocLimit = try? container.decode(Double.self, forKey: .mpcUpperSocLimit)
+        mpcChargingFromGrid = try? container.decode(Bool.self, forKey: .mpcChargingFromGrid)
+    }
 }

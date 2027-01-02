@@ -2000,6 +2000,40 @@
         }
       }
     },
+    "Allow charging from grid" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tillad opladning fra elnettet"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laden aus dem Netz erlauben"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow charging from grid"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autoriser la charge depuis le réseau"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consenti la ricarica dalla rete"
+          }
+        }
+      }
+    },
     "Allow standalone" : {
       "localizations" : {
         "da" : {
@@ -23550,6 +23584,40 @@
         }
       }
     },
+    "The battery is charged and discharged based on electricity prices. The price limits set in the Solar Manager app apply." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Batteriet oplades og aflades ud fra elpriserne. Prisgrænserne fra Solar Manager-appen gælder."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Batterie wird anhand der Strompreise geladen und entladen. Es gelten die Preislimits aus der Solar Manager App."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The battery is charged and discharged based on electricity prices. The price limits set in the Solar Manager app apply."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La batterie est chargée et déchargée en fonction des prix de l’électricité. Les limites de prix définies dans l’app Solar Manager s’appliquent."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La batteria viene caricata e scaricata in base ai prezzi dell’elettricità. Valgono i limiti di prezzo impostati nell’app Solar Manager."
+          }
+        }
+      }
+    },
     "The battery will operate in standalone mode (if a smart meter is present) or controlled by Solar Manager with min/max percentage settings." : {
       "localizations" : {
         "da" : {
@@ -24168,9 +24236,6 @@
           }
         }
       }
-    },
-    "To implement" : {
-      "shouldTranslate" : false
     },
     "To let Solar Manager control the battery disable 'Allow standalone'." : {
       "localizations" : {

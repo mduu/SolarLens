@@ -48,7 +48,7 @@ class OverviewData {
     }
     var todayBatteryCharged: Double? = nil
     var cars: [Car] = []
-    /// Whether the Aria charging mode is offered. See `AriaAvailability`.
+    /// Whether the Aria mode is offered for chargers and batteries. See `AriaAvailability`.
     var isAriaAvailable: Bool = false
     var isOutdatedData: Bool {
         guard let lastUpdated else { return true }

@@ -34,6 +34,11 @@ struct BatteryModeOptionsSheet: View {
     @State var manualPowerCharge: Int = 0
     @State var manualPowerDischarge: Int = 0
 
+    // Aria
+    @State var ariaMin: Int = 0
+    @State var ariaMax: Int = 0
+    @State var ariaChargingFromGrid: Bool = false
+
     var body: some View {
         ZStack {
             ScrollView {
@@ -94,10 +99,14 @@ struct BatteryModeOptionsSheet: View {
                         )
 
                     case .TariffOptimized:
-                        Text("To implement")
+                        TariffOptimizedOptionsView()
 
                     case .Aria:
-                        Text("Not supported!")
+                        AriaOptionsView(
+                            minPercentage: $ariaMin,
+                            maxPercentage: $ariaMax,
+                            chargingFromGrid: $ariaChargingFromGrid
+                        )
 
                     case .Manual:
                         ManualOptionsView(
@@ -164,6 +173,12 @@ struct BatteryModeOptionsSheet: View {
                     manualPowerCharge = batteryInfo.modeInfo.powerCharge
                     manualPowerDischarge =
                         batteryInfo.modeInfo.powerDischarge
+
+                    // Load existing Aria mode configuration
+                    ariaMin = batteryInfo.modeInfo.ariaLowerSocLimit
+                    ariaMax = batteryInfo.modeInfo.ariaUpperSocLimit
+                    ariaChargingFromGrid =
+                        batteryInfo.modeInfo.ariaChargingFromGrid
                 }
             }
         }
@@ -223,7 +238,10 @@ struct BatteryModeOptionsSheet: View {
                 )
             case .Aria:
                 existingModeInfo.createClone(
-                    batteryMode: .Aria
+                    batteryMode: .Aria,
+                    ariaLowerSocLimit: ariaMin,
+                    ariaUpperSocLimit: ariaMax,
+                    ariaChargingFromGrid: ariaChargingFromGrid
                 )
             case .StandardControlled:
                 existingModeInfo.createClone(
@@ -309,6 +327,18 @@ struct BatteryModeOptionsSheet: View {
     BatteryModeOptionsSheet(
         battery: Device.fakeBattery(),
         targetMode: .TariffOptimized
+    )
+    .environment(
+        CurrentBuildingState.fake(
+            overviewData: .fake()
+        )
+    )
+}
+
+#Preview("Aria") {
+    BatteryModeOptionsSheet(
+        battery: Device.fakeBattery(),
+        targetMode: .Aria
     )
     .environment(
         CurrentBuildingState.fake(

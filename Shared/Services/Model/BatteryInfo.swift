@@ -9,6 +9,24 @@ struct BatteryInfo: Sendable {
     let modeInfo: BatteryModeInfo
 }
 
+/// Limits of the "Tariff optimized" mode. Solar Lens does not edit them: they
+/// are read and sent back as they are, and stay `nil` when Solar Manager did
+/// not report them, so switching modes never overwrites them with a guess.
+struct BatteryTariffSettings: Sendable {
+    var priceMode: Int?
+    var priceLimit: Double?
+    var priceLimitSocMin: Int?
+    var priceLimitSocMax: Int?
+    var priceLimitForecast: Bool?
+    var absoluteChargeLimit: Double?
+    var absoluteDischargeLimit: Double?
+    var percentageChargeLimit: Double?
+    var percentageDischargeLimit: Double?
+    var offsetChargeLimit: Double?
+    var offsetDischargeLimit: Double?
+    var dischargeSocLimit: Int?
+}
+
 struct BatteryModeInfo: Sendable {
     let batteryChargingMode: BatteryChargingMode
     let batteryMode: BatteryMode
@@ -22,12 +40,13 @@ struct BatteryModeInfo: Sendable {
     let peakShavingSocMaxLimit: Int
     let peakShavingMaxGridPower: Int
     let peakShavingRechargePower: Int
-    let tariffPriceLimitSocMax: Int
-    let tariffPriceLimit: Double
-    let tariffPriceLimitForecast: Bool
+    let tariff: BatteryTariffSettings
     let standardStandaloneAllowed: Bool
     let standardLowerSocLimit: Int
     let standardUpperSocLimit: Int
+    let ariaLowerSocLimit: Int
+    let ariaUpperSocLimit: Int
+    let ariaChargingFromGrid: Bool
     let powerCharge: Int
     let powerDischarge: Int
 
@@ -44,12 +63,12 @@ struct BatteryModeInfo: Sendable {
         peakShavingSocMaxLimit: Int? = nil,
         peakShavingMaxGridPower: Int? = nil,
         peakShavingRechargePower: Int? = nil,
-        tariffPriceLimitSocMax: Int? = nil,
-        tariffPriceLimit: Double? = nil,
-        tariffPriceLimitForecast: Bool? = nil,
         standardStandaloneAllowed: Bool? = nil,
         standardLowerSocLimit: Int? = nil,
         standardUpperSocLimit: Int? = nil,
+        ariaLowerSocLimit: Int? = nil,
+        ariaUpperSocLimit: Int? = nil,
+        ariaChargingFromGrid: Bool? = nil,
         powerCharge: Int? = nil,
         powerDischarge: Int? = nil
     ) -> BatteryModeInfo {
@@ -72,17 +91,17 @@ struct BatteryModeInfo: Sendable {
                 ?? self.peakShavingMaxGridPower,
             peakShavingRechargePower: peakShavingRechargePower
                 ?? self.peakShavingRechargePower,
-            tariffPriceLimitSocMax: tariffPriceLimitSocMax
-                ?? self.tariffPriceLimitSocMax,
-            tariffPriceLimit: tariffPriceLimit ?? self.tariffPriceLimit,
-            tariffPriceLimitForecast: tariffPriceLimitForecast
-                ?? self.tariffPriceLimitForecast,
+            tariff: tariff,
             standardStandaloneAllowed: standardStandaloneAllowed
                 ?? self.standardStandaloneAllowed,
             standardLowerSocLimit: standardLowerSocLimit
                 ?? self.standardLowerSocLimit,
             standardUpperSocLimit: standardUpperSocLimit
                 ?? self.standardUpperSocLimit,
+            ariaLowerSocLimit: ariaLowerSocLimit ?? self.ariaLowerSocLimit,
+            ariaUpperSocLimit: ariaUpperSocLimit ?? self.ariaUpperSocLimit,
+            ariaChargingFromGrid: ariaChargingFromGrid
+                ?? self.ariaChargingFromGrid,
             powerCharge: powerCharge ?? self.powerCharge,
             powerDischarge: powerDischarge ?? self.powerDischarge
         )
@@ -111,7 +130,7 @@ enum BatteryMode: Int {
     case TariffOptimized = 4
     case StandardControlled = 5
     /// Solar Manager's "Aria" optimization (formerly "AI Optimization").
-    /// Display-only in Solar Lens for now.
+    /// Only offered where available, see `AriaAvailability`.
     case Aria = 6
 
     static func from(_ value: Int?) -> BatteryMode {
@@ -187,13 +206,15 @@ extension BatteryModeInfo {
             peakShavingMaxGridPower: 10,
             peakShavingRechargePower: 40,
 
-            tariffPriceLimitSocMax: 0,
-            tariffPriceLimit: 0.23,
-            tariffPriceLimitForecast: false,
+            tariff: BatteryTariffSettings(priceLimit: 0.23),
 
             standardStandaloneAllowed: false,
             standardLowerSocLimit: 10,
             standardUpperSocLimit: 90,
+
+            ariaLowerSocLimit: 10,
+            ariaUpperSocLimit: 90,
+            ariaChargingFromGrid: false,
 
             powerCharge: 10,
             powerDischarge: 90,

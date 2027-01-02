@@ -129,7 +129,10 @@ class SolarManager: EnergyManager {
             overviewData.isAriaAvailable = AriaAvailability.isAvailable(
                 smId: systemInformation.sm_id,
                 license: systemInformation.license,
-                currentChargingModes: overviewData.chargingStations.map(\.chargingMode)
+                currentChargingModes: overviewData.chargingStations.map(\.chargingMode),
+                currentBatteryModes: overviewData.devices.compactMap {
+                    $0.batteryInfo?.modeInfo.batteryMode
+                }
             )
 
             return overviewData
@@ -676,6 +679,11 @@ class SolarManager: EnergyManager {
         try await ensureSmId()
         try await ensureSensorInfosAreCurrent()
 
+        let tariff = batteryModeInfo.tariff
+        // Only sent with Aria itself: the values fall back to defaults when
+        // Solar Manager did not report them.
+        let isAria = batteryModeInfo.batteryMode == .Aria
+
         let controlBody = ControlBatteryV2Request(
             batteryMode: batteryModeInfo.batteryMode.rawValue,
             batteryManualMode: batteryModeInfo.batteryManualMode.rawValue,
@@ -690,12 +698,24 @@ class SolarManager: EnergyManager {
             peakShavingSocMaxLimit: batteryModeInfo.peakShavingSocMaxLimit,
             peakShavingMaxGridPower: batteryModeInfo.peakShavingMaxGridPower,
             peakShavingRechargePower: batteryModeInfo.peakShavingRechargePower,
-            tariffPriceLimit: batteryModeInfo.tariffPriceLimit,
-            tariffPriceLimitSocMax: batteryModeInfo.tariffPriceLimitSocMax,
-            tariffPriceLimitForecast: batteryModeInfo.tariffPriceLimitForecast,
+            tariffPriceLimit: tariff.priceLimit,
+            tariffPriceLimitSocMax: tariff.priceLimitSocMax,
+            tariffPriceLimitForecast: tariff.priceLimitForecast,
+            tariffPriceLimitSocMin: tariff.priceLimitSocMin,
+            tariffPriceMode: tariff.priceMode,
+            tariffAbsoluteChargeLimit: tariff.absoluteChargeLimit,
+            tariffAbsoluteDischargeLimit: tariff.absoluteDischargeLimit,
+            tariffPercentageChargeLimit: tariff.percentageChargeLimit,
+            tariffPercentageDischargeLimit: tariff.percentageDischargeLimit,
+            tariffOffsetChargeLimit: tariff.offsetChargeLimit,
+            tariffOffsetDischargeLimit: tariff.offsetDischargeLimit,
+            tariffDischargeSocLimit: tariff.dischargeSocLimit,
             standardStandaloneAllowed: batteryModeInfo.standardStandaloneAllowed,
             standardLowerSocLimit: batteryModeInfo.standardLowerSocLimit,
             standardUpperSocLimit: batteryModeInfo.standardUpperSocLimit,
+            mpcLowerSocLimit: isAria ? batteryModeInfo.ariaLowerSocLimit : nil,
+            mpcUpperSocLimit: isAria ? batteryModeInfo.ariaUpperSocLimit : nil,
+            mpcChargingFromGrid: isAria ? batteryModeInfo.ariaChargingFromGrid : nil
         )
 
         do {
@@ -979,6 +999,8 @@ class SolarManager: EnergyManager {
             return nil
         }
 
+        let optimization = battery.batteryOptimization
+
         return BatteryInfo(
             favorite: battery.favorite ?? false,
             maxDischargePower: Int(
@@ -1018,16 +1040,31 @@ class SolarManager: EnergyManager {
                 peakShavingRechargePower: Int(battery.peakShavingRechargePower ?? 0),
 
                 // Tariff optimized
-                tariffPriceLimitSocMax: Int(battery.tariffPriceLimitSocMax ?? 0),
-                tariffPriceLimit: battery.tariffPriceLimit ?? 0,
-                tariffPriceLimitForecast: battery.tariffPriceLimitForecast
-                    ?? false,
+                tariff: BatteryTariffSettings(
+                    priceMode: optimization?.tariffPriceMode,
+                    priceLimit: battery.tariffPriceLimit,
+                    priceLimitSocMin: optimization?.tariffPriceLimitSocMin.map { Int($0) },
+                    priceLimitSocMax: battery.tariffPriceLimitSocMax.map { Int($0) },
+                    priceLimitForecast: battery.tariffPriceLimitForecast,
+                    absoluteChargeLimit: optimization?.tariffAbsoluteChargeLimit,
+                    absoluteDischargeLimit: optimization?.tariffAbsoluteDischargeLimit,
+                    percentageChargeLimit: optimization?.tariffPercentageChargeLimit,
+                    percentageDischargeLimit: optimization?.tariffPercentageDischargeLimit,
+                    offsetChargeLimit: optimization?.tariffOffsetChargeLimit,
+                    offsetDischargeLimit: optimization?.tariffOffsetDischargeLimit,
+                    dischargeSocLimit: optimization?.tariffDischargeSocLimit.map { Int($0) }
+                ),
 
                 // Standard
                 standardStandaloneAllowed: battery.standardStandaloneAllowed
                     ?? false,
                 standardLowerSocLimit: Int(battery.standardLowerSocLimit ?? 10),
                 standardUpperSocLimit: Int(battery.standardUpperSocLimit ?? 90),
+
+                // Aria
+                ariaLowerSocLimit: Int(optimization?.mpcLowerSocLimit ?? 10),
+                ariaUpperSocLimit: Int(optimization?.mpcUpperSocLimit ?? 90),
+                ariaChargingFromGrid: optimization?.mpcChargingFromGrid ?? false,
 
                 powerCharge: Int(battery.powerCharge ?? 0),
                 powerDischarge: Int(battery.powerDischarge ?? 0)

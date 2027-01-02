@@ -1,14 +1,14 @@
 internal import Foundation
 
-/// Decides whether Solar Lens offers the Aria charging mode for an
-/// installation.
+/// Decides whether Solar Lens offers the Aria mode, for chargers and
+/// batteries, in an installation.
 ///
 /// Solar Manager has no explicit "Aria enabled" flag and is rolling Aria out
 /// gradually, so this is a best guess from two signals:
 /// - The installation has a Premium license. Solar Manager says Premium will
 ///   mean Aria-enabled; during the rollout some may not have it yet.
 ///   (`energy_assistant_enable` does not matter for Aria.)
-/// - A charger of this installation has been seen in Aria mode. This is
+/// - A charger or battery of this installation has been seen in Aria mode. This is
 ///   certain, and remembered per installation so Aria stays offered after the
 ///   user switches to another mode.
 enum AriaAvailability {
@@ -18,11 +18,12 @@ enum AriaAvailability {
         smId: String,
         license: String?,
         currentChargingModes: [ChargingMode],
+        currentBatteryModes: [BatteryMode],
         defaults: UserDefaults = .standard
     ) -> Bool {
         let seenKey = seenKeyPrefix + smId
 
-        if currentChargingModes.contains(.aria) {
+        if currentChargingModes.contains(.aria) || currentBatteryModes.contains(.Aria) {
             defaults.set(true, forKey: seenKey)
             return true
         }
