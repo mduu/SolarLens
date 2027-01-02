@@ -2,14 +2,17 @@ import SwiftUI
 
 struct StatisticsEnergyCards: View {
     let statistics: Statistics
-    var batteryCharged: Double = 0
-    var batteryDischarged: Double = 0
+    /// `nil` while the figures are not known yet; the tile then shows a dash.
+    var batteryCharged: Double? = nil
+    var batteryDischarged: Double? = nil
     var carCharged: Double? = nil
     var heatpumpConsumed: Double? = nil
     var boilerConsumed: Double? = nil
     var isCurrentlyCharging: Bool = false
     var hasBattery: Bool = false
     var hasCarChargingStation: Bool = false
+    var hasHeatpump: Bool = false
+    var hasBoiler: Bool = false
 
     /// Whether the chart above draws in the intraday chart's colours — the
     /// intraday chart itself, the balance chart and the calendar do — rather
@@ -32,8 +35,8 @@ struct StatisticsEnergyCards: View {
         gridExportOverride ?? max(0, production - selfConsumption)
     }
     private var showCarCharging: Bool { hasCarChargingStation && carCharged != nil }
-    private var showHeatpump: Bool { (heatpumpConsumed ?? 0) > 0 }
-    private var showBoiler: Bool { (boilerConsumed ?? 0) > 0 }
+    private var showHeatpump: Bool { hasHeatpump && heatpumpConsumed != nil }
+    private var showBoiler: Bool { hasBoiler && boilerConsumed != nil }
 
     private var consumptionColor: Color {
         isIntraday
@@ -52,7 +55,8 @@ struct StatisticsEnergyCards: View {
     private var useMWh: Bool {
         let maxValue = [
             production, consumption, gridImport, gridExport,
-            batteryCharged, batteryDischarged,
+            batteryCharged ?? 0,
+            batteryDischarged ?? 0,
             carCharged ?? 0,
             heatpumpConsumed ?? 0,
             boilerConsumed ?? 0,
@@ -98,7 +102,7 @@ struct StatisticsEnergyCards: View {
                     icon: "battery.100",
                     iconColor: .green,
                     label: "Battery",
-                    value: format(batteryCharged),
+                    value: batteryCharged.map(format) ?? "–",
                     detail: batteryDischargedDetail
                 )
             }
@@ -143,8 +147,8 @@ struct StatisticsEnergyCards: View {
 
             // Heat pump and boiler tiles, in addition to Car Charging.
             // They pair up naturally in the next 2-column grid row;
-            // each is hidden when its value is 0 (no such device or
-            // no consumption in the selected period).
+            // each is shown whenever the device exists, even at 0 kWh, so
+            // the tiles stay the same from period to period.
             if showHeatpump {
                 EnergyCard(
                     icon: "air.conditioner.horizontal",
@@ -177,8 +181,9 @@ struct StatisticsEnergyCards: View {
         "\(format(gridExport)) exported"
     }
 
-    private var batteryDischargedDetail: LocalizedStringKey {
-        "\(format(batteryDischarged)) discharged"
+    private var batteryDischargedDetail: LocalizedStringKey? {
+        guard let batteryDischarged else { return nil }
+        return "\(format(batteryDischarged)) discharged"
     }
 
     private var carChargingDetail: LocalizedStringKey? {
@@ -222,8 +227,12 @@ struct StatisticsEnergyCards: View {
         batteryCharged: 125_000,
         batteryDischarged: 83_000,
         carCharged: 45_000,
+        heatpumpConsumed: 64_000,
+        boilerConsumed: 0,
         hasBattery: true,
-        hasCarChargingStation: true
+        hasCarChargingStation: true,
+        hasHeatpump: true,
+        hasBoiler: true
     )
 }
 

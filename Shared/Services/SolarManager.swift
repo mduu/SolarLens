@@ -123,6 +123,9 @@ class SolarManager: EnergyManager {
                 cars: mapCars(streamSensorInfos: streamSensorInfos)
             )
 
+            overviewData.hasAnyHeatpump = !getHeatpumpSensorIds().isEmpty
+            overviewData.hasAnyBoiler = !getBoilerSensorIds().isEmpty
+
             overviewData.isAriaAvailable = AriaAvailability.isAvailable(
                 smId: systemInformation.sm_id,
                 license: systemInformation.license,

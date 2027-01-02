@@ -174,7 +174,9 @@ struct StatisticsScreen: View {
                 refreshChartData()
             }
             guard !Task.isCancelled else { return }
-            await viewModel.loadTotals()
+            await viewModel.loadTotals(
+                includingBattery: buildingState.overviewData.hasAnyBattery
+            )
         }
         .task(id: viewModel.selectedPeriod) {
             guard viewModel.selectedPeriod == .overall else { return }
@@ -480,15 +482,16 @@ struct StatisticsScreen: View {
 
         StatisticsEnergyCards(
             statistics: viewModel.windowStatistics,
-            batteryCharged: viewModel.batteryCharged,
-            batteryDischarged: viewModel.batteryDischarged,
+            batteryCharged: viewModel.batteryTotals?.charged,
+            batteryDischarged: viewModel.batteryTotals?.discharged,
             carCharged: viewModel.carCharged,
             heatpumpConsumed: viewModel.heatpumpConsumed,
             boilerConsumed: viewModel.boilerConsumed,
             isCurrentlyCharging: viewModel.isCurrentlyCharging,
-            hasBattery: buildingState.overviewData.hasAnyBattery
-                && viewModel.batteryFiguresAvailable,
+            hasBattery: buildingState.overviewData.hasAnyBattery,
             hasCarChargingStation: buildingState.overviewData.hasAnyCarChargingStation,
+            hasHeatpump: buildingState.overviewData.hasAnyHeatpump,
+            hasBoiler: buildingState.overviewData.hasAnyBoiler,
             // Every style but the classic bars shares the intraday chart's
             // colours.
             isIntraday: viewModel.selectedPeriod == .today || showsAllCharts || chartStyle != .bars,

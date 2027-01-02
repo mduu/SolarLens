@@ -22,6 +22,8 @@ class OverviewData {
     var isStaleData: Bool = false
     var hasAnyCarChargingStation: Bool = true
     var hasAnyBattery: Bool = false
+    var hasAnyHeatpump: Bool = false
+    var hasAnyBoiler: Bool = false
     var todaySelfConsumption: Double? = nil
     var todaySelfConsumptionRate: Double? = nil
     var todayAutarchyDegree: Double? = nil

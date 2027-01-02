@@ -181,16 +181,19 @@ class StatisticsViewModel {
         return totals
     }
 
-    var batteryCharged: Double { windowSums.batteryCharged }
-    var batteryDischarged: Double { windowSums.batteryDischarged }
-
-    /// Whether battery throughput can be reported for the visible window at
-    /// all. Month- and year-sized buckets come from the statistics endpoint,
-    /// which does not carry it — showing "0.0 MWh" there would read as "the
-    /// battery did nothing all year".
-    var batteryFiguresAvailable: Bool {
-        guard let bucket else { return true }
-        return bucket.derivesFromSamples
+    /// Battery throughput over the visible window. Month- and year-sized
+    /// buckets come from the statistics endpoint, which does not carry it, so
+    /// there it is summed from daily samples instead. `nil` until those are
+    /// complete — "0.0 MWh" would read as "the battery did nothing all year".
+    var batteryTotals: (charged: Double, discharged: Double)? {
+        let sums: DayStatistic
+        if let bucket, !bucket.derivesFromSamples {
+            guard buckets.hasSamples(for: window) else { return nil }
+            sums = buckets.total(in: window, bucket: .day)
+        } else {
+            sums = windowSums
+        }
+        return (sums.batteryCharged, sums.batteryDischarged)
     }
 
     /// Measured grid figures, available wherever the buckets come from raw
@@ -295,8 +298,11 @@ class StatisticsViewModel {
 
     /// The figures that cannot be derived from the chart data: the rates and
     /// the per-device consumers. One pass per settled window.
+    ///
+    /// `includingBattery` also loads the daily samples behind `batteryTotals`
+    /// where the chart's own buckets do not carry battery figures.
     @MainActor
-    func loadTotals() async {
+    func loadTotals(includingBattery: Bool) async {
         let range = window
         let end = min(range.upperBound, Date())
         guard range.lowerBound < end else { return }
@@ -327,6 +333,14 @@ class StatisticsViewModel {
             isCurrentlyCharging = false
         }
 
+        if includingBattery, let bucket, !bucket.derivesFromSamples, !Task.isCancelled {
+            // As for the map: the store must not ask for anything before the
+            // installation's first day.
+            await loadEarliestDate()
+            await buckets.ensureLoaded(range, bucket: .day)
+        }
+
+        guard !Task.isCancelled else { return }
         await loadAuxiliaryConsumers(from: range.lowerBound, to: end)
     }
 

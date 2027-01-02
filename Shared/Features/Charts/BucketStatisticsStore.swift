@@ -127,6 +127,15 @@ final class BucketStatisticsStore {
             }
     }
 
+    /// Whether the samples of every month in `range` have been fetched, so a
+    /// total over its days is complete. Months before the installation
+    /// existed and months still to come do not count.
+    func hasSamples(for range: Range<Date>) -> Bool {
+        let start = max(range.lowerBound, earliest ?? range.lowerBound)
+        let end = min(range.upperBound, Date())
+        return months(from: start, to: end).allSatisfy { loadedMonths[$0] != nil }
+    }
+
     // MARK: - Loading
 
     @MainActor
