@@ -34,7 +34,7 @@ struct EcoOptionsView: View {
 
                 Text("Max.:")
                 IntPicker(
-                    value: $morningPercentage,
+                    value: $maxPercentage,
                     tintColor: .purple
                 )
 

@@ -163,7 +163,7 @@ struct BatteryModeOptionsSheet: View {
                     manualLowerSocLimit = batteryInfo.modeInfo.lowerSocLimit
                     manualPowerCharge = batteryInfo.modeInfo.powerCharge
                     manualPowerDischarge =
-                        batteryInfo.modeInfo.dischargeSocLimit
+                        batteryInfo.modeInfo.powerDischarge
                 }
             }
         }
